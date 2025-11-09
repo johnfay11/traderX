@@ -1,6 +1,7 @@
 package finos.traderx.tradeprocessor;
 
 import finos.traderx.messaging.Envelope;
+import finos.traderx.messaging.socketio.SocketIOEnvelope;
 import finos.traderx.tradeprocessor.model.*;
 import finos.traderx.tradeprocessor.service.TradeService;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,13 +32,9 @@ class TradeFeedHandlerTest {
     void setUp() {
         ReflectionTestUtils.setField(tradeFeedHandler, "tradeService", tradeService);
 
-        testOrder = new TradeOrder();
-        testOrder.setAccountId(1);
-        testOrder.setSecurity("AAPL");
-        testOrder.setQuantity(100);
-        testOrder.setSide(TradeSide.Buy);
+        testOrder = new TradeOrder("TEST-001", 1, "AAPL", TradeSide.Buy, 100);
 
-        testEnvelope = new Envelope<>("/test/topic", testOrder);
+        testEnvelope = new SocketIOEnvelope<>("/test/topic", testOrder);
     }
 
     @Test
@@ -74,30 +71,32 @@ class TradeFeedHandlerTest {
 
     @Test
     void shouldProcessMessage_WithBuyOrder() {
-        testOrder.setSide(TradeSide.Buy);
+        TradeOrder buyOrder = new TradeOrder("TEST-002", 1, "AAPL", TradeSide.Buy, 100);
+        Envelope<TradeOrder> buyEnvelope = new SocketIOEnvelope<>("/test/topic", buyOrder);
         Trade trade = new Trade();
         Position position = new Position();
         TradeBookingResult result = new TradeBookingResult(trade, position);
         
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(result);
 
-        tradeFeedHandler.onMessage(testEnvelope, testOrder);
+        tradeFeedHandler.onMessage(buyEnvelope, buyOrder);
 
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(buyOrder);
     }
 
     @Test
     void shouldProcessMessage_WithSellOrder() {
-        testOrder.setSide(TradeSide.Sell);
+        TradeOrder sellOrder = new TradeOrder("TEST-003", 1, "AAPL", TradeSide.Sell, 100);
+        Envelope<TradeOrder> sellEnvelope = new SocketIOEnvelope<>("/test/topic", sellOrder);
         Trade trade = new Trade();
         Position position = new Position();
         TradeBookingResult result = new TradeBookingResult(trade, position);
         
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(result);
 
-        tradeFeedHandler.onMessage(testEnvelope, testOrder);
+        tradeFeedHandler.onMessage(sellEnvelope, sellOrder);
 
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(sellOrder);
     }
 
     @Test
@@ -115,30 +114,32 @@ class TradeFeedHandlerTest {
 
     @Test
     void shouldProcessMessage_WithZeroQuantity() {
-        testOrder.setQuantity(0);
+        TradeOrder zeroOrder = new TradeOrder("TEST-004", 1, "AAPL", TradeSide.Buy, 0);
+        Envelope<TradeOrder> zeroEnvelope = new SocketIOEnvelope<>("/test/topic", zeroOrder);
         Trade trade = new Trade();
         Position position = new Position();
         TradeBookingResult result = new TradeBookingResult(trade, position);
         
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(result);
 
-        tradeFeedHandler.onMessage(testEnvelope, testOrder);
+        tradeFeedHandler.onMessage(zeroEnvelope, zeroOrder);
 
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(zeroOrder);
     }
 
     @Test
     void shouldProcessMessage_WithNullSecurity() {
-        testOrder.setSecurity(null);
+        TradeOrder nullSecOrder = new TradeOrder("TEST-005", 1, null, TradeSide.Buy, 100);
+        Envelope<TradeOrder> nullSecEnvelope = new SocketIOEnvelope<>("/test/topic", nullSecOrder);
         Trade trade = new Trade();
         Position position = new Position();
         TradeBookingResult result = new TradeBookingResult(trade, position);
         
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(result);
 
-        tradeFeedHandler.onMessage(testEnvelope, testOrder);
+        tradeFeedHandler.onMessage(nullSecEnvelope, nullSecOrder);
 
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(nullSecOrder);
     }
 
     @Test

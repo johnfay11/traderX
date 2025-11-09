@@ -86,7 +86,7 @@ class PubSubExceptionTest {
     void shouldBeThrowable() {
         PubSubException exception = new PubSubException("Error");
         
-        assertDoesNotThrow(() -> {
+        assertThrows(PubSubException.class, () -> {
             throw exception;
         });
     }

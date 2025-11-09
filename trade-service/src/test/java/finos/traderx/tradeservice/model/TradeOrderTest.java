@@ -151,36 +151,4 @@ class TradeOrderTest {
         
         assertEquals("ORDER-001", order.id);
     }
-
-    @Test
-    void shouldSetAndGetAccountId() {
-        TradeOrder order = new TradeOrder();
-        order.setAccountId(1);
-
-        assertEquals(1, order.getAccountId());
-    }
-
-    @Test
-    void shouldSetAndGetSecurity() {
-        TradeOrder order = new TradeOrder();
-        order.setSecurity("AAPL");
-
-        assertEquals("AAPL", order.getSecurity());
-    }
-
-    @Test
-    void shouldSetAndGetQuantity() {
-        TradeOrder order = new TradeOrder();
-        order.setQuantity(100);
-
-        assertEquals(100, order.getQuantity());
-    }
-
-    @Test
-    void shouldSetAndGetSide() {
-        TradeOrder order = new TradeOrder();
-        order.setSide(TradeSide.Buy);
-
-        assertEquals(TradeSide.Buy, order.getSide());
-    }
 }

@@ -43,11 +43,7 @@ class TradeOrderControllerTest {
         ReflectionTestUtils.setField(tradeOrderController, "referenceDataServiceAddress", "http://localhost:18085");
         ReflectionTestUtils.setField(tradeOrderController, "accountServiceAddress", "http://localhost:18088");
 
-        testOrder = new TradeOrder();
-        testOrder.setAccountId(1);
-        testOrder.setSecurity("AAPL");
-        testOrder.setQuantity(100);
-        testOrder.setSide(TradeSide.Buy);
+        testOrder = new TradeOrder("TEST-001", 1, "AAPL", TradeSide.Buy, 100);
     }
 
     @Test
@@ -109,7 +105,7 @@ class TradeOrderControllerTest {
 
     @Test
     void shouldCreateTradeOrder_WithBuyOrder() throws PubSubException {
-        testOrder.setSide(TradeSide.Buy);
+        TradeOrder buyOrder = new TradeOrder("TEST-002", 1, "AAPL", TradeSide.Buy, 100);
         Security security = new Security("AAPL", "Apple Inc");
         Account account = new Account(1, "Test Account");
         
@@ -118,7 +114,7 @@ class TradeOrderControllerTest {
         when(restTemplate.getForEntity(anyString(), eq(Account.class)))
             .thenReturn(ResponseEntity.ok(account));
 
-        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(testOrder);
+        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(buyOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -126,7 +122,7 @@ class TradeOrderControllerTest {
 
     @Test
     void shouldCreateTradeOrder_WithSellOrder() throws PubSubException {
-        testOrder.setSide(TradeSide.Sell);
+        TradeOrder sellOrder = new TradeOrder("TEST-003", 1, "AAPL", TradeSide.Sell, 100);
         Security security = new Security("AAPL", "Apple Inc");
         Account account = new Account(1, "Test Account");
         
@@ -135,7 +131,7 @@ class TradeOrderControllerTest {
         when(restTemplate.getForEntity(anyString(), eq(Account.class)))
             .thenReturn(ResponseEntity.ok(account));
 
-        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(testOrder);
+        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(sellOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -143,7 +139,7 @@ class TradeOrderControllerTest {
 
     @Test
     void shouldCreateTradeOrder_WithZeroQuantity() throws PubSubException {
-        testOrder.setQuantity(0);
+        TradeOrder zeroOrder = new TradeOrder("TEST-004", 1, "AAPL", TradeSide.Buy, 0);
         Security security = new Security("AAPL", "Apple Inc");
         Account account = new Account(1, "Test Account");
         
@@ -152,7 +148,7 @@ class TradeOrderControllerTest {
         when(restTemplate.getForEntity(anyString(), eq(Account.class)))
             .thenReturn(ResponseEntity.ok(account));
 
-        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(testOrder);
+        ResponseEntity<TradeOrder> response = tradeOrderController.createTradeOrder(zeroOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());

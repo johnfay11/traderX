@@ -39,11 +39,7 @@ class TradeServiceTest {
 
     @BeforeEach
     void setUp() {
-        testOrder = new TradeOrder();
-        testOrder.setAccountId(1);
-        testOrder.setSecurity("AAPL");
-        testOrder.setQuantity(100);
-        testOrder.setSide(TradeSide.Buy);
+        testOrder = new TradeOrder("TEST-001", 1, "AAPL", TradeSide.Buy, 100);
 
         testPosition = new Position();
         testPosition.setAccountId(1);
@@ -71,12 +67,12 @@ class TradeServiceTest {
 
     @Test
     void shouldProcessTrade_WithSellOrder() throws PubSubException {
-        testOrder.setSide(TradeSide.Sell);
+        TradeOrder sellOrder = new TradeOrder("TEST-002", 1, "AAPL", TradeSide.Sell, 100);
         when(positionRepository.findByAccountIdAndSecurity(1, "AAPL")).thenReturn(testPosition);
         when(tradeRepository.save(any(Trade.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(positionRepository.save(any(Position.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        TradeBookingResult result = tradeService.processTrade(testOrder);
+        TradeBookingResult result = tradeService.processTrade(sellOrder);
 
         assertNotNull(result);
         assertEquals(0, result.getPosition().getQuantity());
@@ -145,12 +141,12 @@ class TradeServiceTest {
 
     @Test
     void shouldProcessTrade_WithZeroQuantity() throws PubSubException {
-        testOrder.setQuantity(0);
+        TradeOrder zeroOrder = new TradeOrder("TEST-003", 1, "AAPL", TradeSide.Buy, 0);
         when(positionRepository.findByAccountIdAndSecurity(1, "AAPL")).thenReturn(testPosition);
         when(tradeRepository.save(any(Trade.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(positionRepository.save(any(Position.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        TradeBookingResult result = tradeService.processTrade(testOrder);
+        TradeBookingResult result = tradeService.processTrade(zeroOrder);
 
         assertNotNull(result);
         assertEquals(100, result.getPosition().getQuantity());
@@ -158,12 +154,12 @@ class TradeServiceTest {
 
     @Test
     void shouldProcessTrade_WithNullSecurity() throws PubSubException {
-        testOrder.setSecurity(null);
+        TradeOrder nullSecOrder = new TradeOrder("TEST-004", 1, null, TradeSide.Buy, 100);
         when(positionRepository.findByAccountIdAndSecurity(1, null)).thenReturn(null);
         when(tradeRepository.save(any(Trade.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(positionRepository.save(any(Position.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        TradeBookingResult result = tradeService.processTrade(testOrder);
+        TradeBookingResult result = tradeService.processTrade(nullSecOrder);
 
         assertNotNull(result);
     }

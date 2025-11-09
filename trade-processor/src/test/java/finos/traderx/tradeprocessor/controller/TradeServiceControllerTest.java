@@ -32,11 +32,7 @@ class TradeServiceControllerTest {
 
     @BeforeEach
     void setUp() {
-        testOrder = new TradeOrder();
-        testOrder.setAccountId(1);
-        testOrder.setSecurity("AAPL");
-        testOrder.setQuantity(100);
-        testOrder.setSide(TradeSide.Buy);
+        testOrder = new TradeOrder("TEST-001", 1, "AAPL", TradeSide.Buy, 100);
 
         Trade trade = new Trade();
         trade.setId("TRADE-001");
@@ -66,34 +62,34 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithBuyOrder() {
-        testOrder.setSide(TradeSide.Buy);
+        TradeOrder buyOrder = new TradeOrder("TEST-002", 1, "AAPL", TradeSide.Buy, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(buyOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(buyOrder);
     }
 
     @Test
     void shouldProcessOrder_WithSellOrder() {
-        testOrder.setSide(TradeSide.Sell);
+        TradeOrder sellOrder = new TradeOrder("TEST-003", 1, "AAPL", TradeSide.Sell, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(sellOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
-        verify(tradeService, times(1)).processTrade(testOrder);
+        verify(tradeService, times(1)).processTrade(sellOrder);
     }
 
     @Test
     void shouldProcessOrder_WithZeroQuantity() {
-        testOrder.setQuantity(0);
+        TradeOrder zeroOrder = new TradeOrder("TEST-004", 1, "AAPL", TradeSide.Buy, 0);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(zeroOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -101,10 +97,10 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithLargeQuantity() {
-        testOrder.setQuantity(1000000);
+        TradeOrder largeOrder = new TradeOrder("TEST-005", 1, "AAPL", TradeSide.Buy, 1000000);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(largeOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -112,10 +108,10 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithNullSecurity() {
-        testOrder.setSecurity(null);
+        TradeOrder nullSecOrder = new TradeOrder("TEST-006", 1, null, TradeSide.Buy, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(nullSecOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -123,10 +119,10 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithEmptySecurity() {
-        testOrder.setSecurity("");
+        TradeOrder emptySecOrder = new TradeOrder("TEST-007", 1, "", TradeSide.Buy, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(emptySecOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -134,10 +130,10 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithZeroAccountId() {
-        testOrder.setAccountId(0);
+        TradeOrder zeroAcctOrder = new TradeOrder("TEST-008", 0, "AAPL", TradeSide.Buy, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
-        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
+        ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(zeroAcctOrder);
 
         assertNotNull(response);
         assertEquals(200, response.getStatusCodeValue());
@@ -145,7 +141,7 @@ class TradeServiceControllerTest {
 
     @Test
     void shouldProcessOrder_WithNegativeAccountId() {
-        testOrder.setAccountId(-1);
+        TradeOrder negAcctOrder = new TradeOrder("TEST-009", -1, "AAPL", TradeSide.Buy, 100);
         when(tradeService.processTrade(any(TradeOrder.class))).thenReturn(testResult);
 
         ResponseEntity<TradeBookingResult> response = tradeServiceController.processOrder(testOrder);
