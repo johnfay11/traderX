@@ -46,6 +46,11 @@ class TradeOrderControllerTest {
         ReflectionTestUtils.setField(tradeOrderController, "accountServiceAddress", ACCOUNT_SERVICE_URL);
     }
 
+    /**
+     * Tests the happy path for creating a valid trade order.
+     * Verifies that when both ticker and account validations pass, the trade order is published
+     * to the trade feed and an HTTP 200 OK response is returned with the trade order in the body.
+     */
     @Test
     void createTradeOrder_validTradeOrder_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "AAPL", TradeSide.Buy, 100);
@@ -71,6 +76,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, times(1)).publish(eq("/trades"), eq(tradeOrder));
     }
 
+    /**
+     * Tests that an invalid ticker symbol results in a ResourceNotFoundException.
+     * When the reference data service returns a 404 for the ticker, the controller should
+     * throw a ResourceNotFoundException and not publish the trade to the trade feed.
+     */
     @Test
     void createTradeOrder_invalidTicker_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "INVALID", TradeSide.Buy, 100);
@@ -90,6 +100,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests that an invalid account ID results in a ResourceNotFoundException.
+     * When the ticker validation passes but the account service returns a 404 for the account,
+     * the controller should throw a ResourceNotFoundException and not publish the trade.
+     */
     @Test
     void createTradeOrder_invalidAccount_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 999, "AAPL", TradeSide.Buy, 100);
@@ -115,6 +130,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests exception handling when the trade publisher fails.
+     * When both validations pass but the publisher throws a PubSubException,
+     * the controller should wrap it in a RuntimeException with an appropriate message.
+     */
     @Test
     void createTradeOrder_publisherThrowsException_throwsRuntimeException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "AAPL", TradeSide.Buy, 100);
@@ -143,6 +163,11 @@ class TradeOrderControllerTest {
         assertTrue(exception.getCause() instanceof PubSubException);
     }
 
+    /**
+     * Tests handling of non-404 errors from the reference data service.
+     * When the reference data service returns an error other than 404 (e.g., 500 Internal Server Error),
+     * the controller should still treat it as a validation failure and throw ResourceNotFoundException.
+     */
     @Test
     void createTradeOrder_referenceDataServiceReturnsNonNotFoundError_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "AAPL", TradeSide.Buy, 100);
@@ -162,6 +187,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests handling of non-404 errors from the account service.
+     * When the account service returns an error other than 404 (e.g., 400 Bad Request),
+     * the controller should still treat it as a validation failure and throw ResourceNotFoundException.
+     */
     @Test
     void createTradeOrder_accountServiceReturnsNonNotFoundError_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "AAPL", TradeSide.Buy, 100);
@@ -187,6 +217,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests creating a valid sell-side trade order.
+     * Verifies that the controller correctly handles sell orders (as opposed to buy orders)
+     * and returns an HTTP 200 OK response after successful validation and publishing.
+     */
     @Test
     void createTradeOrder_sellSideTradeOrder_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("2", 456, "GOOGL", TradeSide.Sell, 50);
@@ -212,6 +247,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, times(1)).publish(eq("/trades"), eq(tradeOrder));
     }
 
+    /**
+     * Tests handling of null security ticker.
+     * When a trade order is submitted with a null ticker symbol, the controller should
+     * throw a ResourceNotFoundException during ticker validation.
+     */
     @Test
     void createTradeOrder_nullSecurity_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, null, TradeSide.Buy, 100);
@@ -231,6 +271,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests handling of null account ID.
+     * When a trade order is submitted with a null account ID, the controller should
+     * throw a ResourceNotFoundException during account validation.
+     */
     @Test
     void createTradeOrder_nullAccountId_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder();
@@ -261,6 +306,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests handling of empty security ticker string.
+     * When a trade order is submitted with an empty string as the ticker symbol,
+     * the controller should throw a ResourceNotFoundException during ticker validation.
+     */
     @Test
     void createTradeOrder_emptySecurityString_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("1", 123, "", TradeSide.Buy, 100);
@@ -279,6 +329,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests boundary condition with zero quantity.
+     * Verifies that the controller accepts trade orders with zero quantity
+     * (no validation on quantity values) and processes them successfully.
+     */
     @Test
     void createTradeOrder_zeroQuantity_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("3", 789, "MSFT", TradeSide.Buy, 0);
@@ -304,6 +359,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, times(1)).publish(eq("/trades"), eq(tradeOrder));
     }
 
+    /**
+     * Tests boundary condition with negative quantity.
+     * Verifies that the controller accepts trade orders with negative quantity values
+     * (no validation on quantity values) and processes them successfully.
+     */
     @Test
     void createTradeOrder_negativeQuantity_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("4", 321, "TSLA", TradeSide.Sell, -10);
@@ -329,6 +389,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, times(1)).publish(eq("/trades"), eq(tradeOrder));
     }
 
+    /**
+     * Tests boundary condition with maximum integer quantity.
+     * Verifies that the controller can handle trade orders with very large quantity values
+     * (Integer.MAX_VALUE) without overflow or validation errors.
+     */
     @Test
     void createTradeOrder_largeQuantity_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("5", 555, "AMZN", TradeSide.Buy, Integer.MAX_VALUE);
@@ -354,6 +419,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, times(1)).publish(eq("/trades"), eq(tradeOrder));
     }
 
+    /**
+     * Tests handling of ticker symbols with special characters.
+     * When a trade order contains special characters in the ticker (e.g., "@"),
+     * the controller should throw a ResourceNotFoundException as the ticker won't be found.
+     */
     @Test
     void createTradeOrder_specialCharactersInTicker_throwsResourceNotFoundException() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("6", 123, "AA@PL", TradeSide.Buy, 100);
@@ -373,6 +443,11 @@ class TradeOrderControllerTest {
         verify(tradePublisher, never()).publish(anyString(), any(TradeOrder.class));
     }
 
+    /**
+     * Tests handling of lowercase ticker symbols.
+     * Verifies that the controller accepts ticker symbols in lowercase format
+     * and processes them successfully if they exist in the reference data service.
+     */
     @Test
     void createTradeOrder_lowercaseTicker_returnsOkResponse() throws PubSubException {
         TradeOrder tradeOrder = new TradeOrder("7", 123, "aapl", TradeSide.Buy, 100);
